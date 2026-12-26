@@ -1,0 +1,44 @@
+// TypeScript settings, in strict mode. Next.js builds the API from these, and
+// Node 24 runs the worker and scripts straight from the .ts files.
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "ES2023"
+    ],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    // Lets imports end in .ts, which Node needs in order to run files directly.
+    "allowImportingTsExtensions": true,
+    // Node only removes types, so ban TypeScript features that need real compiling.
+    "erasableSyntaxOnly": true,
+    // Forces `import type` for types, so Node never looks for a type at run time.
+    "verbatimModuleSyntax": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    // Next.js added this one itself and insists on it.
+    "allowJs": true
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}
