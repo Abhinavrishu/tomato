@@ -1,5 +1,3 @@
-// A box to ask about an order. The API answers, with AI or a template.
-// Used by the customer screen.
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -12,7 +10,6 @@ export default function SupportBox({ orderId, token }: { orderId: string; token:
   const { error, run } = useAction();
 
   async function ask(event: FormEvent): Promise<void> {
-    // Stops the browser from reloading the page when the form is sent.
     event.preventDefault();
     await run(async () => {
       const reply = await apiRequest<{ answer: string }>("/api/support/ask", token, {

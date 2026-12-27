@@ -1,5 +1,3 @@
-// The shape of one tracking event, and of the order reply that carries the tracking token.
-// Used by snapshot.ts, openapi.ts and tests.
 import { z } from "zod";
 import { orderResponseSchema, orderStatusSchema } from "../orders/schemas.ts";
 

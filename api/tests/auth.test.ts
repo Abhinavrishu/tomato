@@ -1,5 +1,3 @@
-// Checks who gets in: a good token, and missing, expired, forged and wrong-role ones.
-// Run with: npm test
 import { SignJWT } from "jose";
 import { describe, expect, it } from "vitest";
 import { getConfig } from "../src/lib/config.ts";
@@ -12,7 +10,6 @@ function requestWithToken(token: string): Request {
   return new Request("http://test", { headers: { Authorization: `Bearer ${token}` } });
 }
 
-// Signs a token by hand, so a test can pick a wrong secret or an expiry in the past.
 async function signByHand(secret: string, expiry: string): Promise<string> {
   const unsigned = new SignJWT({ role: "rider" })
     .setProtectedHeader({ alg: "HS256" })

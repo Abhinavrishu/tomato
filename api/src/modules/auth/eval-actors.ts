@@ -1,5 +1,3 @@
-// Creates test restaurants, customers and riders close to a point, each with a token.
-// Used only by POST /api/eval/actors.
 import type pg from "pg";
 import { EVAL_PLACEMENT_RADIUS_METERS } from "../../lib/assumptions.ts";
 import { withTransaction } from "../../lib/db.ts";
@@ -11,7 +9,6 @@ const METERS_PER_DEGREE = 111_320;
 
 type NewIds = { riders: string[]; restaurants: string[]; customers: string[] };
 
-// A random point inside the radius. A degree of longitude shrinks away from the equator.
 function randomPointNear(center: Point): Point {
   const distance = Math.random() * EVAL_PLACEMENT_RADIUS_METERS;
   const angle = Math.random() * 2 * Math.PI;
@@ -22,7 +19,6 @@ function randomPointNear(center: Point): Point {
   };
 }
 
-// $1, $2... are sent apart from the SQL text, so a value can never become SQL (injection).
 async function insertAndReturnId(
   client: pg.PoolClient,
   sql: string,
@@ -33,7 +29,6 @@ async function insertAndReturnId(
 }
 
 async function insertActors(input: EvalActorsRequest): Promise<NewIds> {
-  // TRANSACTION: if one insert fails, no half-made set of actors is left behind.
   return await withTransaction(async (client) => {
     const ids: NewIds = { riders: [], restaurants: [], customers: [] };
     for (let number = 1; number <= input.riders; number++) {
@@ -59,7 +54,6 @@ export async function createEvalActors(input: EvalActorsRequest): Promise<EvalAc
   const ids = await insertActors(input);
   const actors: EvalActorsResponse = { riders: [], restaurants: [], customers: [] };
 
-  // Redis is written after the commit, so it never knows a rider that Postgres does not.
   for (const id of ids.riders) {
     await saveRiderLocation(id, randomPointNear(input.near), Date.now());
     const token = await signToken({ id, role: "rider" });

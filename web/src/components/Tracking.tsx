@@ -1,5 +1,3 @@
-// Live status, rider position and ETA of one order, over Server-Sent Events.
-// Used by the customer screen.
 "use client";
 
 import { useEffect, useState } from "react";
@@ -20,14 +18,12 @@ function useTracking(orderId: string, token: string): Snapshot | null {
 
     async function connect(): Promise<void> {
       try {
-        // A fresh tracking token each time: the old one expires after 10 minutes.
         const order = await apiRequest<{ track_token: string }>(`/api/orders/${orderId}`, token);
         if (stopped) return;
         source = new EventSource(
           `${API_URL}/api/orders/${orderId}/track?token=${order.track_token}`,
         );
         source.onmessage = (event) => setSnapshot(JSON.parse(event.data) as Snapshot);
-        // EventSource would retry with the same token, so we close it and start over.
         source.onerror = () => retry();
       } catch {
         retry();
@@ -40,7 +36,6 @@ function useTracking(orderId: string, token: string): Snapshot | null {
     }
 
     connect();
-    // Leaving the page closes the stream, so the server can free it.
     return () => {
       stopped = true;
       source?.close();

@@ -1,5 +1,3 @@
-// Places an order exactly once for each Idempotency-Key.
-// Used by POST /api/orders.
 import { createHash, randomUUID } from "node:crypto";
 import type pg from "pg";
 import { withTransaction } from "../../lib/db.ts";
@@ -9,12 +7,10 @@ import { findOrder, toOrderResponse } from "./store.ts";
 
 export type CreateResult = { order: OrderResponse; created: boolean };
 
-// A short fingerprint of the body. Zod has already put the keys in a fixed order.
 function hashBody(input: CreateOrderInput): string {
   return createHash("sha256").update(JSON.stringify(input)).digest("hex");
 }
 
-// The key was used before: return that order, unless the body changed.
 async function replayOrder(
   client: pg.PoolClient, customerId: string, key: string, hash: string,
 ): Promise<CreateResult> {
@@ -38,7 +34,6 @@ async function insertOrder(
   if (restaurant.rowCount === 0) {
     throw new AppError(404, "RESTAURANT_NOT_FOUND", "Restaurant not found");
   }
-  // The server adds up the total. A total sent by the client is ignored.
   let total = 0;
   for (const item of input.items) {
     total += item.price * item.quantity;
@@ -57,10 +52,7 @@ export async function createOrder(
 ): Promise<CreateResult> {
   const hash = hashBody(input);
   const orderId = randomUUID();
-  // TRANSACTION: the key and the order are saved together or not at all.
   return await withTransaction(async (client) => {
-    // Claim the key first. A second request with the same key waits here until we commit,
-    // then inserts nothing, so two clicks can never make two orders.
     const claim = await client.query(
       `INSERT INTO idempotency_keys (customer_id, key, request_hash, order_id)
        VALUES ($1, $2, $3, $4) ON CONFLICT (customer_id, key) DO NOTHING`,

@@ -1,5 +1,3 @@
-// Creates the city's test accounts and remembers them in this browser.
-// The brief has no login, so every account comes from POST /api/eval/actors.
 "use client";
 
 import { useEffect, useState } from "react";
@@ -15,7 +13,6 @@ export type Person = Account & { name: string; area: string; point: Point };
 export type Kitchen = Person & { dishes: Dish[] };
 export type City = {
   createdAt: number;
-  // How far east of the real Bengaluru this copy sits. See createCity.
   shift: number;
   kitchens: Kitchen[];
   riders: Person[];
@@ -23,23 +20,19 @@ export type City = {
 };
 
 const CITY_KEY = "tomato-city";
-// Login tokens last 24 hours, so an older city can no longer do anything.
 const USABLE_FOR_MILLISECONDS = 23 * 60 * 60_000;
 
 type ActorsReply = { customers: Account[]; restaurants: Account[]; riders: Account[] };
 
-// Up to about 1.2 km away in each direction.
 function near(point: Point): Point {
   const spread = () => (Math.random() - 0.5) * 0.022;
   return { lat: point.lat + spread(), lng: point.lng + spread() };
 }
 
 export async function createCity(): Promise<City> {
-  // Each city gets its own longitude, so riders of another visitor are never nearby.
   const shift = Math.floor(Math.random() * 400) * 0.2 - 60;
   const city: City = { createdAt: Date.now(), shift, kitchens: [], riders: [], customers: [] };
 
-  // The API puts actors within 1 km of a point, so one request per area spreads them out.
   const replies = await Promise.all(AREAS.map((area) =>
     apiRequest<ActorsReply>("/api/eval/actors", null, {
       body: {
@@ -72,22 +65,18 @@ function readCity(): City | null {
   return Date.now() - city.createdAt < USABLE_FOR_MILLISECONDS ? city : null;
 }
 
-// undefined = still reading, null = no city yet.
 export function useCity(): [City | null | undefined, (city: City) => void] {
   const [city, setCity] = useState<City | null | undefined>(undefined);
-  // localStorage exists only in the browser, so read it after the first render.
   useEffect(() => setCity(readCity()), []);
   return [city, setCity];
 }
 
-// Which customer, kitchen or rider a screen is showing. Survives a page reload.
 export function usePersona<Kind extends Person>(
   role: string, people: Kind[],
 ): [Kind, (id: string) => void] {
   const key = `tomato-${role}`;
   const [id, setId] = useState(() => localStorage.getItem(key));
   const chosen = people.find((person) => person.id === id) ?? people[0];
-  // Also remembers the first one shown, so the engine knows whom you are playing.
   useEffect(() => localStorage.setItem(key, chosen.id), [key, chosen.id]);
   return [chosen, setId];
 }

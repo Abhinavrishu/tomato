@@ -1,5 +1,3 @@
-// Checks the /docs page, and that the OpenAPI document really comes from the Zod schemas.
-// Run with: npm test
 import { describe, expect, it } from "vitest";
 import { GET as getOpenApiJson } from "../src/app/docs/openapi.json/route.ts";
 import { GET as getDocsPage } from "../src/app/docs/route.ts";

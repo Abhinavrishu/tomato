@@ -1,5 +1,3 @@
-// GET /api/riders/:id/offers: the offers waiting for this rider.
-// The rider's screen asks every few seconds.
 import { errorResponse, methodNotAllowed } from "../../../../../lib/errors.ts";
 import { listOffers } from "../../../../../modules/dispatch/offers.ts";
 import { requireRider } from "../../../../../modules/dispatch/require-rider.ts";

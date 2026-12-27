@@ -1,5 +1,3 @@
-// Checks that a restaurant sees its own orders and nobody else's.
-// Run with: npm test
 import { afterAll, describe, expect, it } from "vitest";
 import { GET } from "../src/app/api/restaurants/[id]/orders/route.ts";
 import { getPool } from "../src/lib/db.ts";

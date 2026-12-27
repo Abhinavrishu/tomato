@@ -1,5 +1,3 @@
-// Checks placing and reading orders, and the Idempotency-Key rules.
-// Run with: npm test
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { GET as readOrder } from "../src/app/api/orders/[id]/route.ts";
@@ -16,7 +14,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await getPool().end();
-  // QUIT tells Redis we are done, so the test process can exit.
   await getRedis().quit();
 });
 

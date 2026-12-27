@@ -1,5 +1,3 @@
-// Checks that the caller is a rider asking about their own offers.
-// Used by the two offer routes.
 import { AppError } from "../../lib/errors.ts";
 import { requireActor } from "../auth/require-actor.ts";
 

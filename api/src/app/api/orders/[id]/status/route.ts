@@ -1,5 +1,3 @@
-// POST /api/orders/:id/status: moves an order to its next status, or cancels it.
-// Used by the customer, restaurant, rider and admin screens.
 import { errorResponse, methodNotAllowed, readJsonBody } from "../../../../../lib/errors.ts";
 import { requireActor } from "../../../../../modules/auth/require-actor.ts";
 import { changeStatus } from "../../../../../modules/orders/change-status.ts";

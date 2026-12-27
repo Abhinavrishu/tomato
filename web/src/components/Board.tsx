@@ -1,5 +1,3 @@
-// All open orders, one row for each stage of a delivery.
-// Used by the home screen. Clicking an order follows it on the map.
 "use client";
 
 import { shortId, type Order } from "../lib/api";

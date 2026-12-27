@@ -1,5 +1,3 @@
-// Answers a support question: the AI if it works, a fixed template if it does not.
-// Used by POST /api/support/ask.
 import { AppError } from "../../lib/errors.ts";
 import { answerWithAi } from "./answer-with-ai.ts";
 import { listRecentOrderIds, readOrderFacts, type OrderFacts } from "./facts.ts";
@@ -16,7 +14,6 @@ function templateText(facts: OrderFacts | null): string {
 }
 
 export async function askSupport(customerId: string, input: AskInput): Promise<Answer> {
-  // Checked before the AI is called, so someone else's order id never reaches it.
   const orderId = input.order_id ?? (await listRecentOrderIds(customerId))[0];
   const facts = orderId === undefined ? null : await readOrderFacts(customerId, orderId);
   if (input.order_id !== undefined && facts === null) {
@@ -27,7 +24,6 @@ export async function askSupport(customerId: string, input: AskInput): Promise<A
   try {
     return { answer: await answerWithAi(customerId, input.question + about), source: "ai" };
   } catch (error) {
-    // The customer still gets an answer; the reason is only for our log.
     console.error("AI answer failed:", error instanceof Error ? error.message : error);
     return { answer: templateText(facts), source: "template" };
   }

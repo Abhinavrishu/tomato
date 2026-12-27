@@ -1,5 +1,3 @@
-// Setup shared by the offer tests: makes an area, orders, and calls the offer routes.
-// Used by dispatch.test.ts and race.test.ts; it is not a test itself.
 import { POST as postStatus } from "../src/app/api/orders/[id]/status/route.ts";
 import { POST as accept } from "../src/app/api/riders/[id]/offers/[offerId]/accept/route.ts";
 import { GET as getOffers } from "../src/app/api/riders/[id]/offers/route.ts";
@@ -11,7 +9,6 @@ import { jsonRequest, newOrder } from "./helpers.ts";
 
 export type Actor = { id: string; token: string };
 
-// Each test gets its own random place on the map, so it only sees its own riders.
 export async function makeArea(riders: number, capacity = 2) {
   const near = { lat: Math.random() * 100 - 50, lng: Math.random() * 340 - 170 };
   const actors = await createEvalActors({
@@ -61,7 +58,6 @@ export async function makeOverdue(orderId: string): Promise<void> {
   );
 }
 
-// 1 degree of latitude is about 111 km.
 export async function moveRider(rider: Actor, area: Area, kilometres: number): Promise<void> {
   const point = { lat: area.near.lat + kilometres / 111, lng: area.near.lng };
   await saveRiderLocation(rider.id, point, Date.now() + 1);

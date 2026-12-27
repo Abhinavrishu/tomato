@@ -1,5 +1,3 @@
-// A short-lived token that opens the live tracking of one order and nothing else.
-// EventSource cannot send headers, so this one travels in the URL.
 import { jwtVerify, SignJWT } from "jose";
 import { TRACK_TOKEN_LIFETIME } from "../../lib/assumptions.ts";
 import { getConfig } from "../../lib/config.ts";
@@ -9,7 +7,6 @@ function secretKey(): Uint8Array {
   return new TextEncoder().encode(getConfig().JWT_SECRET);
 }
 
-// It has no role, so requireActor() rejects it: it cannot be used as a login.
 export async function signTrackToken(orderId: string): Promise<string> {
   return await new SignJWT({ scope: "track" })
     .setProtectedHeader({ alg: "HS256" })

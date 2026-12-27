@@ -1,5 +1,3 @@
-// The rider screen: any of the 24 riders, with their offers and deliveries.
-// The rider moves by themselves; by hand means you answer offers and confirm each stop.
 "use client";
 
 import CityGate, { type ScreenProps } from "../../components/CityGate";

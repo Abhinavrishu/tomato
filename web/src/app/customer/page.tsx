@@ -1,5 +1,3 @@
-// The customer screen: choose a kitchen, order, and follow several orders at once.
-// While you play a customer, the city never places orders for them.
 "use client";
 
 import { useState } from "react";
@@ -17,7 +15,6 @@ function OrderDetails({ order, customer, engine }: {
   order: Order; customer: Person; engine: Engine;
 }) {
   const { error, busy, run } = useAction();
-  // A customer may cancel only before the food is ready. The API enforces this too.
   const canCancel = order.status === "PLACED" || order.status === "ACCEPTED";
   return (
     <div className="details">
@@ -67,7 +64,6 @@ function CustomerScreen({ city, engine, state }: ScreenProps) {
         </section>
         <section>
           <h2>{kitchen.name}</h2>
-          {/* key: another customer or kitchen starts with an empty basket. */}
           <Menu key={customer.id + kitchen.id} engine={engine} customer={customer}
             kitchen={kitchen} onPlaced={setOpenId} />
           <h2>{customer.name}’s orders</h2>
@@ -81,7 +77,6 @@ function CustomerScreen({ city, engine, state }: ScreenProps) {
                 <span>{rupees(order.total)}</span>
                 <span className={`badge ${order.status}`}>{order.status.replace("_", " ").toLowerCase()}</span>
               </button>
-              {/* Only one open at a time: every live stream holds a browser connection. */}
               {order.id === openId && (
                 <OrderDetails order={order} customer={customer} engine={engine} />
               )}

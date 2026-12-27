@@ -1,5 +1,3 @@
-// Checks live tracking: the token, the first snapshot, pushed changes, cleanup and ETA.
-// Run with: npm test
 import { setTimeout as sleep } from "node:timers/promises";
 import { afterAll, describe, expect, it } from "vitest";
 import { GET as readOrder } from "../src/app/api/orders/[id]/route.ts";
@@ -33,7 +31,6 @@ async function openTracking(orderId: string, query: string, signal?: AbortSignal
   return await track(request, { params: Promise.resolve({ id: orderId }) });
 }
 
-// Reads events until one passes the test. The test timeout catches one that never comes.
 async function nextSnapshot(
   reader: ReadableStreamDefaultReader<Uint8Array>,
   isWanted: (snapshot: Snapshot) => boolean,
@@ -57,7 +54,6 @@ describe("GET /api/orders/:id/track", () => {
     expect((await openTracking(first.id, "")).status).toBe(401);
     expect((await openTracking(second.id, `?token=${token}`)).status).toBe(401);
     expect((await openTracking(first.id, `?token=${area.customer.token}`)).status).toBe(401);
-    // And the tracking token is not a login.
     await expect(trackTokenFor(first.id, token)).rejects.toThrow();
   });
 
@@ -111,7 +107,6 @@ describe("GET /api/orders/:id/track", () => {
 
 describe("ETA", () => {
   const restaurant = { lat: 0, lng: 0 };
-  // 0.09 degrees of latitude is about 10 km.
   const drop = { lat: 0.09, lng: 0 };
   const base = { restaurant, drop, rider: null, acceptedAt: null };
 

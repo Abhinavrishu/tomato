@@ -1,5 +1,3 @@
-/* The look of all screens: a banana leaf for the city, with everything else plain white.
-   Imported by layout.tsx. */
 :root {
   --leaf: #1f6b45; --leaf-dark: #154d31; --leaf-pale: #e3efe6;
   --tomato: #d62f22; --turmeric: #ffc42e; --rice: #ffffff; --ink: #17271e; --soft: #54675b;
@@ -33,7 +31,6 @@ input, select { font: inherit; padding: 0.4rem 0.6rem; border: 1px solid var(--s
 .notice { padding: 0.7rem 1rem; background: var(--turmeric); border-radius: 0.4rem; }
 .notice.error { background: #fde4e1; }
 
-/* Before there is a city */
 .welcome { min-height: calc(100vh - 3rem); padding: 12vh 1.25rem 3rem; background: var(--leaf); color: white; }
 .welcome > * { max-width: 40rem; margin-left: auto; margin-right: auto; display: block; }
 .welcome h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); margin-bottom: 1rem; }
@@ -42,7 +39,6 @@ input, select { font: inherit; padding: 0.4rem 0.6rem; border: 1px solid var(--s
 .welcome button:hover:not(:disabled) { background: white; }
 .welcome .error { color: white; margin-top: 1rem; }
 
-/* The live city: the map on the left stays in view, the rest scrolls */
 .city { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .field { position: sticky; top: 0; height: calc(100vh - 2.75rem); min-height: 34rem; align-self: start; background: var(--leaf); color: white; display: flex; flex-direction: column; padding: 0.5rem; }
 .side { padding: 1.5rem; display: grid; gap: 1.4rem; align-content: start; }
@@ -101,7 +97,6 @@ button.ticket[aria-pressed="true"] { background: var(--ink); color: white; }
 .experiments li { display: grid; gap: 0.3rem; justify-items: start; }
 .result { font-weight: 600; }
 
-/* The customer, restaurant and rider screens */
 .screen { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
 .picker { display: inline-flex; align-items: center; gap: 0.6rem; margin-bottom: 1.5rem; font-weight: 600; }
 .screen p > button.plain { margin-left: 0.5rem; }

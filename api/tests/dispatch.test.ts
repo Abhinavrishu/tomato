@@ -1,5 +1,3 @@
-// Checks offers: who gets one, accepting, expiry, cancelling and slot counting.
-// Run with: npm test
 import { afterAll, describe, expect, it } from "vitest";
 import { getPool } from "../src/lib/db.ts";
 import { closeQueue } from "../src/lib/queue.ts";

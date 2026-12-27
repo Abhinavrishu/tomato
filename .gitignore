@@ -1,5 +1,3 @@
-# Never commit secrets, installed libraries or build output.
-# .env.example is committed; .env is not.
 .env
 .env.local
 .vercel/

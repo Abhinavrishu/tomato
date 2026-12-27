@@ -1,12 +1,9 @@
-// One simulated rider: reports a moving position, accepts offers, picks up and delivers.
-// Used by simulate.ts.
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
 import { call, countProblem, type Actor, type Point } from "./client.ts";
 import type { SimOrder } from "./orders.ts";
 
 const TICK_MILLISECONDS = 2000;
-// About 250 metres each tick: far faster than real, so a run takes minutes.
 const STEP_DEGREES = 0.00225;
 
 const offersSchema = z.object({
@@ -17,14 +14,12 @@ export type Job = { orderId: string; pickedUp: boolean };
 export type Rider = Actor & { position: Point; jobs: Job[]; mostJobs: number };
 
 export type World = {
-  // Restaurants are within 1 km of this point; the API does not tell us exactly where.
   pickup: Point;
   orders: Map<string, SimOrder>;
   delivered: Set<string>;
   finished: boolean;
 };
 
-// Moves one step towards the target. Returns true on arrival.
 function moveTowards(rider: Rider, target: Point): boolean {
   const lat = target.lat - rider.position.lat;
   const lng = target.lng - rider.position.lng;
@@ -63,7 +58,6 @@ async function workOnJob(rider: Rider, world: World): Promise<void> {
   const job = rider.jobs[0];
   if (job === undefined) return;
   const order = world.orders.get(job.orderId);
-  // An order not from this run: we do not know where it goes.
   if (order === undefined) return;
   if (!moveTowards(rider, job.pickedUp ? order.drop : world.pickup)) return;
 
@@ -76,7 +70,6 @@ async function workOnJob(rider: Rider, world: World): Promise<void> {
 }
 
 export async function runRider(rider: Rider, world: World): Promise<void> {
-  // Riders do not all report at the same instant.
   await sleep(Math.random() * TICK_MILLISECONDS);
   while (!world.finished) {
     try {

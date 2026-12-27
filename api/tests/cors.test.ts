@@ -1,11 +1,8 @@
-// Checks that only WEB_ORIGIN gets permission to call the API from a browser.
-// Run with: npm test
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { getConfig } from "../src/lib/config.ts";
 import { proxy } from "../src/proxy.ts";
 
-// A preflight is the OPTIONS question a browser asks before the real request.
 function preflight(origin: string): Response {
   const init = { method: "OPTIONS", headers: { origin } };
   return proxy(new NextRequest("http://test/api/eval/actors", init));

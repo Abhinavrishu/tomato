@@ -1,12 +1,9 @@
-// The live map: kitchens, moving riders, and a line for where each rider is heading.
-// Used by the home screen.
 "use client";
 
 import { AREAS } from "../lib/city-data";
 import { isOpen, needsRider, type CityState, type LiveOrder, type LiveRider } from "../lib/engine";
 import type { City, Point } from "../lib/session";
 
-// One unit on the map is 10 metres.
 const UNITS_PER_KM = 100;
 const EDGE_KM = 1.35;
 const KM_PER_LAT = 111.32;
@@ -18,7 +15,6 @@ const EAST = Math.max(...AREAS.map((area) => area.lng));
 const WIDTH = ((EAST - WEST) * KM_PER_LNG + 2 * EDGE_KM) * UNITS_PER_KM;
 const HEIGHT = ((NORTH - SOUTH) * KM_PER_LAT + 2 * EDGE_KM) * UNITS_PER_KM;
 
-// Main roads, as pairs of positions in AREAS. Only for orientation: riders go straight.
 const ROADS = [[0, 1], [0, 3], [0, 4], [1, 2], [1, 3], [2, 3], [2, 5], [3, 4], [3, 5], [4, 6],
   [5, 6], [5, 7], [6, 7], [2, 7]];
 
@@ -31,11 +27,9 @@ function place(point: Point, shift: number): Spot {
   };
 }
 
-// Riders stand around a spot, not on it, so a parked rider never hides a kitchen's number.
 const STAND_APART = 36;
 
 function standNear(spot: Spot, index: number): Spot {
-  // 2.4 radians apart: neighbours in the list land on different sides.
   return {
     x: spot.x + Math.cos(index * 2.4) * STAND_APART,
     y: spot.y + Math.sin(index * 2.4) * STAND_APART,
@@ -61,7 +55,6 @@ function RiderMark({ rider, spot, jobs, dim }: {
   );
 }
 
-// `selected` is the order whose journey stands out from the rest.
 export default function CityMap({ city, state, selected }: {
   city: City; state: CityState; selected: LiveOrder | null;
 }) {

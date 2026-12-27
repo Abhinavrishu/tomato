@@ -1,11 +1,8 @@
-// The frame around every page: title, fonts, navigation and styles.
-// Next.js uses it for all screens.
 import { Baloo_2, Mukta } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-// Both come from Ek Type, a foundry in Mumbai.
 const display = Baloo_2({ subsets: ["latin"], weight: ["600", "700"], variable: "--display" });
 const text = Mukta({ subsets: ["latin"], weight: ["400", "600"], variable: "--text" });
 

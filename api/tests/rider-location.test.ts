@@ -1,5 +1,3 @@
-// Checks location pings: who may send them, old pings, and riders going offline.
-// Run with: npm test
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { POST as sendLocation } from "../src/app/api/riders/[id]/location/route.ts";
 import { getPool } from "../src/lib/db.ts";
@@ -25,7 +23,6 @@ async function ping(token: string, body: unknown, riderId = actors.rider.id): Pr
   return await sendLocation(jsonRequest(token, body), context);
 }
 
-// GEOPOS returns [longitude, latitude] for a member, as text or numbers.
 async function storedLatitude(): Promise<number> {
   const [position] = await getRedis().geopos(RIDER_POSITIONS_KEY, actors.rider.id);
   return Number(position?.[1]);
@@ -51,7 +48,6 @@ describe("POST /api/riders/:id/location", () => {
 
   it("does not let a future timestamp block later pings", async () => {
     await ping(actors.rider.token, { lat: 13.03, lng: 77.6, recorded_at: Date.now() + 3_600_000 });
-    // Waits so the next ping has a later millisecond.
     await new Promise((resolve) => setTimeout(resolve, 5));
 
     const response = await ping(actors.rider.token, { lat: 13.04, lng: 77.6 });

@@ -1,5 +1,3 @@
-// POST /api/riders/:id/offers/:offerId/accept: the rider takes the order.
-// Used by the rider's screen.
 import { errorResponse, methodNotAllowed } from "../../../../../../../lib/errors.ts";
 import { acceptOffer } from "../../../../../../../modules/dispatch/accept-offer.ts";
 import { requireRider } from "../../../../../../../modules/dispatch/require-rider.ts";

@@ -1,5 +1,3 @@
-// Checks the payment webhook: signature, age, amount, duplicates and payment after cancel.
-// Run with: npm test
 import { createHmac, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { POST as webhook } from "../src/app/api/payments/webhook/route.ts";
@@ -25,7 +23,6 @@ function paymentBody(orderId: string, amount: number, eventId: string = randomUU
   return JSON.stringify({ id: eventId, type: "payment.succeeded", data });
 }
 
-// Signs the body the way the payment provider does.
 async function send(body: string, secret = getConfig().WEBHOOK_SECRET, ageSeconds = 0) {
   const timestamp = Math.floor(Date.now() / 1000) - ageSeconds;
   const hmac = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");

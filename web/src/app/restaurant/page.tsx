@@ -1,5 +1,3 @@
-// The restaurant screen: any of the 8 kitchens, with its orders in columns by stage.
-// Which moves are allowed is decided by the API, not here.
 "use client";
 
 import CityGate, { type ScreenProps } from "../../components/CityGate";

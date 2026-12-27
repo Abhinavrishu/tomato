@@ -1,5 +1,3 @@
-// The facts about a customer's orders. Every query here only reads.
-// Used by tools.ts (for the AI) and ask.ts (for the template answer).
 import { getPool } from "../../lib/db.ts";
 import { findOrder } from "../orders/store.ts";
 import { buildSnapshot } from "../tracking/snapshot.ts";
@@ -22,7 +20,6 @@ export async function listRecentOrderIds(customerId: string): Promise<string[]> 
   return result.rows.map((row) => row.id);
 }
 
-// Returns null when the order is not this customer's, exactly as if it did not exist.
 export async function readOrderFacts(
   customerId: string, orderId: string,
 ): Promise<OrderFacts | null> {
@@ -33,7 +30,6 @@ export async function readOrderFacts(
 
   const order = await findOrder(getPool(), orderId);
   const snapshot = await buildSnapshot(orderId);
-  // No rider id or coordinates: the AI only needs what it may tell the customer.
   return {
     order_id: order.id,
     status: order.status,

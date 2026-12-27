@@ -1,5 +1,3 @@
-// Offers one READY order to the nearest rider who has a free slot.
-// Called only by the worker (and by tests).
 import type pg from "pg";
 import { withTransaction } from "../../lib/db.ts";
 import { lockOrder, type OrderRow } from "../orders/store.ts";
@@ -20,8 +18,6 @@ async function needsRider(client: pg.PoolClient, order: OrderRow): Promise<boole
 }
 
 async function reserveSlot(client: pg.PoolClient, riderId: string): Promise<boolean> {
-  // LOCK and atomic check: two workers cannot both take the last slot, because the second
-  // waits for the first and then re-reads load. 0 rows means the rider is full.
   const reserved = await client.query(
     "UPDATE riders SET load = load + 1 WHERE id = $1 AND load < capacity",
     [riderId],
@@ -42,7 +38,6 @@ async function offerToNearestRider(client: pg.PoolClient, order: OrderRow): Prom
     for (const riderId of await findRidersNear(restaurant.rows[0], radiusKm)) {
       if (alreadyAsked.has(riderId)) continue;
       if (!(await reserveSlot(client, riderId))) continue;
-      // The database clock sets the deadline, so every process agrees on it.
       await client.query(
         `INSERT INTO offers (order_id, rider_id, expires_at)
          VALUES ($1, $2, now() + make_interval(secs => $3))`,
@@ -55,11 +50,8 @@ async function offerToNearestRider(client: pg.PoolClient, order: OrderRow): Prom
 }
 
 export async function dispatchOrder(orderId: string): Promise<void> {
-  // TRANSACTION: the reserved slot and the offer are saved together or not at all.
   await withTransaction(async (client) => {
-    // LOCK order first: a cancel or a second dispatch of this order has to wait.
     const order = await lockOrder(client, orderId);
-    // A job can be old or repeated, so we always check the real state.
     if (!(await needsRider(client, order))) return;
     if (await offerToNearestRider(client, order)) return;
 

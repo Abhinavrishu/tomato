@@ -1,14 +1,10 @@
-// The shape of the request and reply of POST /api/eval/actors.
-// The route checks requests with them, and openapi.ts turns them into the /docs page.
 import { z } from "zod";
 
 export const evalActorsRequestSchema = z.object({
-  // Upper limits stop one request from creating millions of rows.
   riders: z.int().min(0).max(500),
   restaurants: z.int().min(0).max(100),
   customers: z.int().min(0).max(500),
   near: z.object({
-    // Redis GEO refuses latitudes beyond about 85 degrees.
     lat: z.number().min(-85).max(85),
     lng: z.number().min(-180).max(180),
   }),

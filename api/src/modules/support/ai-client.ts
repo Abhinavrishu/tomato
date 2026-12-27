@@ -1,5 +1,3 @@
-// One request to the Claude Messages API, over plain fetch (no extra library).
-// Used by answer-with-ai.ts. Changing AI provider means changing this file.
 import { z } from "zod";
 import { getConfig } from "../../lib/config.ts";
 import { TOOLS } from "./tools.ts";
@@ -12,7 +10,6 @@ Use the tools to look up facts. Never invent an order, a time or a reason.
 Give only the delay reasons the tool returns. If it returns none, say there is no known delay.
 You can only read: you cannot cancel, refund or change anything.`;
 
-// looseObject keeps fields we do not use, so blocks can be sent back exactly as received.
 const replySchema = z.object({
   stop_reason: z.string(),
   content: z.array(z.looseObject({ type: z.string() })),
@@ -32,14 +29,12 @@ export async function callClaude(messages: AiMessage[], signal: AbortSignal): Pr
       "content-type": "application/json",
       "x-api-key": config.ANTHROPIC_API_KEY,
       "anthropic-version": "2026-10-21",
-      // Lets the API retry on another model if this one declines the question.
       "anthropic-beta": "server-side-fallback-2026-07-01",
     },
     body: JSON.stringify({
       model: config.SUPPORT_AI_MODEL,
       max_tokens: 16000,
       thinking: { type: "adaptive" },
-      // Low effort: a customer is waiting and the questions are simple.
       output_config: { effort: "low" },
       fallbacks: "default",
       system: SYSTEM_PROMPT,

@@ -1,5 +1,3 @@
-// Checks the status moves: order of steps, who may do them, and freeing the rider's slot.
-// Run with: npm test
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { POST as postStatus } from "../src/app/api/orders/[id]/status/route.ts";
 import { getPool } from "../src/lib/db.ts";
@@ -25,7 +23,6 @@ async function move(orderId: string, token: string, status: string): Promise<num
   return response.status;
 }
 
-// Does by hand what accepting an offer will do in Phase 4.
 async function assignRider(orderId: string): Promise<void> {
   await getPool().query(
     `INSERT INTO offers (order_id, rider_id, status, expires_at)

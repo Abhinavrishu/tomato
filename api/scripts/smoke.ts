@@ -1,5 +1,3 @@
-// Runs one whole delivery against a running API, to check a deployment.
-// Run by you: node --env-file=.env api/scripts/smoke.ts https://your-domain
 import { createHmac, randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
@@ -24,7 +22,6 @@ async function call(path: string, options: Options = {}): Promise<unknown> {
   const response = await fetch(baseUrl + path, {
     method: options.body === undefined ? "GET" : "POST",
     headers,
-    // A string is sent as it is: the webhook signature covers those exact characters.
     body: typeof options.body === "string" ? options.body : JSON.stringify(options.body),
   });
   const text = await response.text();
@@ -45,7 +42,6 @@ async function pay(orderId: string, amount: number): Promise<void> {
   await call("/api/payments/webhook", { body, headers });
 }
 
-// The stream never ends, so read only its first event.
 async function checkTracking(orderId: string, trackToken: string): Promise<void> {
   const stop = new AbortController();
   const url = `${baseUrl}/api/orders/${orderId}/track?token=${trackToken}`;
@@ -67,7 +63,6 @@ async function waitForOffer(riderId: string, token: string): Promise<string> {
 }
 
 async function main(): Promise<void> {
-  // A random place, so riders left from earlier runs are not nearby.
   const near = { lat: 10 + Math.random() * 15, lng: 73 + Math.random() * 12 };
   const counts = { riders: 1, restaurants: 1, customers: 1, rider_capacity: 2 };
   const actors = actorsSchema.parse(await call("/api/eval/actors", { body: { ...counts, near } }));

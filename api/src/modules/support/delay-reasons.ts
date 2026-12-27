@@ -1,5 +1,3 @@
-// Says why an order is late, using fixed rules. The AI never decides this.
-// Used by facts.ts. No database here, so it is easy to test.
 import { PREP_TIME_MINUTES, SLOW_ACCEPT_MINUTES } from "../../lib/assumptions.ts";
 import type { OrderStatus } from "../orders/schemas.ts";
 

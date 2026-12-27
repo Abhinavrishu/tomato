@@ -1,5 +1,3 @@
-// The customers and restaurants: place an order, pay it, mark the food ready.
-// Used by simulate.ts.
 import { createHmac, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { call, countProblem, type Actor, type Point } from "./client.ts";
@@ -33,7 +31,6 @@ export async function placeOrder(
   };
   const order = orderSchema.parse((await call("/api/orders", request)).data);
   if (sendTwice) {
-    // The same key and body again must give back the same order, not a second one.
     const again = orderSchema.parse((await call("/api/orders", request)).data);
     if (again.id !== order.id) countProblem("duplicate order");
   }

@@ -1,5 +1,3 @@
-// Everything a tracking screen shows, read fresh from Postgres and Redis.
-// Used by stream.ts.
 import { getPool } from "../../lib/db.ts";
 import { getRedis } from "../../lib/redis.ts";
 import { findOrder, type OrderRow } from "../orders/store.ts";
@@ -8,10 +6,8 @@ import { etaSeconds } from "./eta.ts";
 import type { Snapshot } from "./schemas.ts";
 
 async function riderPosition(order: OrderRow): Promise<Point | null> {
-  // Once the order is over, the customer must not keep watching where the rider goes.
   if (order.rider_id === null) return null;
   if (order.status === "DELIVERED" || order.status === "CANCELLED") return null;
-  // GEOPOS: [longitude, latitude] of this member, or null if the rider is offline.
   const [position] = await getRedis().geopos(RIDER_POSITIONS_KEY, order.rider_id);
   if (!position) return null;
   return { lat: Number(position[1]), lng: Number(position[0]) };

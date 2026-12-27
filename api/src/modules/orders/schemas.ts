@@ -1,5 +1,3 @@
-// Shapes of the order requests and replies.
-// Used by the order routes, the order modules and openapi.ts.
 import { z } from "zod";
 
 export const orderStatusSchema = z.enum([
@@ -9,7 +7,6 @@ export const orderStatusSchema = z.enum([
 const itemSchema = z.object({
   name: z.string().min(1).max(100),
   quantity: z.int().min(1).max(100),
-  // Paise for one piece.
   price: z.int().min(1).max(10_000_000),
 });
 
@@ -20,7 +17,6 @@ const pointSchema = z.object({
 
 export const createOrderSchema = z.object({
   restaurant_id: z.uuid(),
-  // At most 20 lines keeps the total inside what an INTEGER column can hold.
   items: z.array(itemSchema).min(1).max(20),
   drop: pointSchema,
 });

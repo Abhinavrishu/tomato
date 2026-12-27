@@ -1,5 +1,3 @@
-// GET /api/restaurants/:id/orders: the orders a restaurant has to cook.
-// Used by the restaurant screen. Not in the brief's contract; see assumptions.ts.
 import { AppError, errorResponse, methodNotAllowed } from "../../../../../lib/errors.ts";
 import { requireActor } from "../../../../../modules/auth/require-actor.ts";
 import { listRestaurantOrders } from "../../../../../modules/orders/list-restaurant-orders.ts";

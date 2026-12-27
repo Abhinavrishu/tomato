@@ -1,5 +1,3 @@
-// Runs the city from the browser: customers order, kitchens cook, riders ride.
-// It only uses the public API, like real phones would. Every screen reads its state from here.
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
@@ -8,9 +6,7 @@ import type { City, Kitchen, Person, Point } from "./session";
 
 export type LiveOrder = Order & {
   firstSeen: number;
-  // When its kitchen finishes cooking. The kitchen decides this, not the API.
   readyAt: number;
-  // Every rider who was offered this order, in turn.
   asked: string[];
 };
 export type Offer = { offer_id: string; order_id: string };
@@ -35,19 +31,16 @@ export type CityState = {
 };
 
 const TICK = 2000;
-// Far faster than real, so a delivery takes under a minute instead of half an hour.
 const KM_PER_SECOND = 0.25;
 const IDLE_PING_EVERY = 10_000;
 const PAUSE_BETWEEN_ORDERS: Record<Exclude<Pace, "paused">, number> = {
   steady: 5000, dinner: 2200, rush: 1000,
 };
-// Nobody watching a forgotten tab: stop, so the server is not kept busy for nothing.
 const ORDERS_STOP_AFTER = 10 * 60_000;
 const SLEEP_AFTER = 3 * 60_000;
 const IGNORES_OFFER = 0.12;
 const CHANGES_MIND = 0.05;
 const OFFLINE_FOR = 90_000;
-// Most people order from a kitchen that is not across the whole city.
 const ORDERS_WITHIN_KM = 5;
 
 const RANK: Record<OrderStatus, number> = {
@@ -84,7 +77,6 @@ class Engine {
   private listeners = new Set<() => void>();
   private orders = new Map<string, LiveOrder>();
   private riders: LiveRider[];
-  // What a rider will do with an offer: the time to accept it, or null to ignore it.
   private plans = new Map<string, number | null>();
   private loadedKitchens = new Set<string>();
   private nextEventId = 1;
@@ -101,14 +93,11 @@ class Engine {
     this.riders = city.riders.map((rider) => ({
       ...rider, offers: [], offlineUntil: 0, lastPing: 0,
     }));
-    // Already busy, so there is something to see without pressing anything.
     this.state = { ...EMPTY, pace: "dinner", riders: this.riders };
     this.paceSince = Date.now();
     this.watchTab();
     void this.takeTurn(true);
   }
-
-  // --- what React reads ---
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
@@ -131,10 +120,6 @@ class Engine {
     this.state = { ...this.state, events: [event, ...this.state.events].slice(0, 60) };
   }
 
-  // --- starting and stopping ---
-
-  // Two tabs running the same riders would fight, so a browser lock lets only one run them.
-  // The tab you look at or click in takes the lock from the others (`now`).
   private takeTurn = async (now: boolean): Promise<void> => {
     if (this.turn !== null || this.stopped) return;
     const turn = { over: false };
@@ -150,7 +135,6 @@ class Engine {
             this.loop(turn, this.runCustomers, 300)]);
         });
     } catch {
-      // Another tab took the lock. That is normal; this one continues when you come back.
     } finally {
       turn.over = true;
       this.turn = null;
@@ -166,7 +150,6 @@ class Engine {
     document.addEventListener("visibilitychange", takeOver, { signal });
     window.addEventListener("focus", takeOver, { signal });
     window.addEventListener("pointerdown", takeOver, { signal });
-    // The tab that ran the city may simply have been closed.
     const timer = setInterval(() => void this.takeTurn(false), 1500);
     signal.addEventListener("abort", () => clearInterval(timer));
   }
@@ -201,21 +184,17 @@ class Engine {
     this.update({ pace });
   }
 
-  // Someone used the page, so it should stay awake.
   touch(): void {
     this.lastUse = Date.now();
     void this.takeTurn(true);
     if (this.state.phase === "asleep") this.update({ phase: "live" });
   }
 
-  // A kitchen or rider run by hand is left alone; its screen has the buttons.
   setHandRun(id: string, byHand: boolean): void {
     this.touch();
     const others = this.state.handRun.filter((other) => other !== id);
     this.update({ handRun: byHand ? [...others, id] : others });
   }
-
-  // --- orders ---
 
   private kitchen(order: Order): Kitchen {
     return this.city.kitchens.find((kitchen) => kitchen.id === order.restaurant_id)!;
@@ -226,7 +205,6 @@ class Engine {
     return everyone.find((person) => person.id === id)?.name ?? "Someone";
   }
 
-  // Takes in what the API says about an order, and tells the story of what changed.
   private learn(order: Order, quiet = false): LiveOrder {
     const known = this.orders.get(order.id);
     if (known === undefined) {
@@ -240,7 +218,6 @@ class Engine {
       }
       return fresh;
     }
-    // A slow reply can be older than what we already know. Orders never move backwards.
     if (RANK[order.status] < RANK[known.status]) return known;
     if (known.rider_id === null && order.rider_id !== null) {
       known.rider_id = order.rider_id;
@@ -289,17 +266,13 @@ class Engine {
   }
 
   private async placeRandom(): Promise<string> {
-    // The customer you are playing never orders by themselves.
     const mine = localStorage.getItem("tomato-customer");
     const customer = pick(this.city.customers.filter((person) => person.id !== mine));
-    // Everyone has the kitchen of their own area nearby, so this is never empty.
     const kitchen = pick(this.city.kitchens.filter((one) =>
       distanceKm(one.point, customer.point) < ORDERS_WITHIN_KM));
     const items = [{ ...pick(kitchen.dishes), quantity: Math.ceil(Math.random() * 3) }];
     return await this.placeOrder(customer, kitchen, items, crypto.randomUUID());
   }
-
-  // --- the three rounds ---
 
   private runCustomers = async (): Promise<void> => {
     const { pace } = this.state;
@@ -330,10 +303,8 @@ class Engine {
     );
     const firstTime = !this.loadedKitchens.has(kitchen.id);
     this.loadedKitchens.add(kitchen.id);
-    // Oldest first, so the activity list reads in the right order.
     for (const order of reply.orders.reverse()) this.learn(order, firstTime);
 
-    // The list holds only the newest 20, so ask one by one about older open orders.
     const listed = new Set(reply.orders.map((order) => order.id));
     const open = [...this.orders.values()].filter((order) =>
       order.restaurant_id === kitchen.id && isOpen(order));
@@ -358,8 +329,6 @@ class Engine {
     }
   }
 
-  // The order may have been cancelled a moment ago. The API then refuses, which is correct,
-  // and the next round shows the real status.
   private async trySetStatus(order: LiveOrder, status: OrderStatus, token: string): Promise<void> {
     try {
       await this.setStatus(order.id, status, token);
@@ -375,7 +344,6 @@ class Engine {
 
   private runRiders = async (): Promise<void> => {
     const now = Date.now();
-    // A throttled background tab ticks rarely; the limit stops riders jumping across town.
     const kilometres = Math.min((now - this.lastRide) / 1000, 6) * KM_PER_SECOND;
     this.lastRide = now;
     await Promise.all(this.riders.map((rider) => this.runRider(rider, kilometres)));
@@ -385,7 +353,6 @@ class Engine {
     return [...this.orders.values()].filter((order) => order.rider_id === riderId && isOpen(order));
   }
 
-  // Where this order sends its rider next: the kitchen, or the customer.
   targetOf(order: Order): Point {
     return order.status === "PICKED_UP" ? order.drop : this.kitchen(order).point;
   }
@@ -403,7 +370,6 @@ class Engine {
     const distance = (order: Order) => distanceKm(rider.point, this.targetOf(order));
     const next = jobs.sort((a, b) => distance(a) - distance(b))[0];
     const byHand = this.state.handRun.includes(rider.id);
-    // Offers go to the nearest rider, so one you play waits at the kitchen of their area.
     const waitingSpot = this.city.kitchens.find((kitchen) => kitchen.area === rider.area)!.point;
     const target = next ? this.targetOf(next) : byHand ? waitingSpot : rider.point;
     const share = Math.min(1, kilometres / Math.max(distanceKm(rider.point, target), 0.001));
@@ -411,7 +377,6 @@ class Engine {
       lat: rider.point.lat + (target.lat - rider.point.lat) * share,
       lng: rider.point.lng + (target.lng - rider.point.lng) * share,
     };
-    // The API forgets a rider after 60 silent seconds, so a parked one still reports.
     if (next || byHand || Date.now() - rider.lastPing > IDLE_PING_EVERY) {
       await apiRequest(`/api/riders/${rider.id}/location`, rider.token, { body: rider.point });
       rider.lastPing = Date.now();
@@ -436,7 +401,6 @@ class Engine {
         if (this.raceWaiting) await this.raceForOffer(rider, offer);
         else await this.accept(rider.id, offer);
       } catch (error) {
-        // Expired or cancelled just before. The next round asks again.
         console.warn(`${rider.name} was too late:`, error);
       }
     }
@@ -471,8 +435,6 @@ class Engine {
     if (order) this.learn({ ...order, rider_id: rider.id });
     this.update();
   }
-
-  // --- experiments: each reports what the API really answered ---
 
   async burst(count: number): Promise<string> {
     this.touch();
@@ -532,9 +494,7 @@ class Engine {
   }
 }
 
-// One engine for the whole tab, so it keeps running while you move between screens.
 let engine: Engine | null = null;
-// While developing, a saved file loads this module again. The old engine must stop then.
 const shared = globalThis as { tomatoEngine?: Engine };
 
 function engineFor(city: City): Engine {
@@ -550,7 +510,6 @@ export type { Engine };
 export function useEngine(city: City): [Engine, CityState] {
   const current = engineFor(city);
   const state = useSyncExternalStore(current.subscribe, current.getState, () => EMPTY);
-  // Opening a screen counts as using the page.
   useEffect(() => current.touch(), [current]);
   return [current, state];
 }

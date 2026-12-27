@@ -1,5 +1,3 @@
-// A dropdown to choose whose screen you are looking at.
-// Used by the customer, restaurant and rider screens.
 "use client";
 
 import type { Person } from "../lib/session";

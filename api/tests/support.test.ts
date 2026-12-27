@@ -1,5 +1,3 @@
-// Checks support answers with a fake AI, so no key is needed and nothing is billed.
-// Run with: npm test
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { POST as ask } from "../src/app/api/support/ask/route.ts";
 import { getPool } from "../src/lib/db.ts";
@@ -37,7 +35,6 @@ function toolCall(name: string, input: unknown) {
   };
 }
 
-// Replaces fetch with a function that gives these replies one after another.
 function fakeAi(...replies: unknown[]) {
   vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
   const fake = vi.fn();
@@ -97,7 +94,6 @@ describe("POST /api/support/ask", () => {
     const response = await askAs(other.token, { question: "Status?", order_id: orderId });
     expect(response.status).toBe(404);
 
-    // Even if the model is talked into asking for it.
     expect(await runTool(other.id, "get_order", { order_id: orderId })).toBe("Order not found");
     expect(await runTool(other.id, "list_my_orders", {})).toBe("[]");
   });

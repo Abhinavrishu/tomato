@@ -1,5 +1,3 @@
-// Calls POST /api/eval/actors against the real Postgres and Redis from docker compose.
-// Run with: npm test
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { POST } from "../src/app/api/eval/actors/route.ts";
 import { getPool } from "../src/lib/db.ts";
@@ -28,7 +26,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await getPool().end();
-  // QUIT tells Redis we are done, so the test process can exit.
   await getRedis().quit();
 });
 
@@ -44,13 +41,11 @@ describe("POST /api/eval/actors", () => {
   });
 
   it("puts the riders online in Redis, within 1 km of the point", async () => {
-    // GEOSEARCH lists members within a radius. A little over 1 km allows for rounding.
     const nearby = await getRedis().geosearch(
       RIDER_POSITIONS_KEY, "FROMLONLAT", near.lng, near.lat, "BYRADIUS", 1.05, "km",
     );
     for (const rider of actors.riders) {
       expect(nearby).toContain(rider.id);
-      // ZSCORE returns the last-seen time we stored for this rider.
       const lastSeen = Number(await getRedis().zscore(RIDER_LAST_SEEN_KEY, rider.id));
       expect(Date.now() - lastSeen).toBeLessThan(10_000);
     }

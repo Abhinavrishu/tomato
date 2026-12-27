@@ -1,11 +1,7 @@
-// The made-up city: 8 areas of Bengaluru, a kitchen in each, and names for everyone.
-// Used by session.ts. The API stores no menus and gives actors plain names, so they live here.
-
 export type Dish = { name: string; price: number };
 
 type Area = { area: string; lat: number; lng: number; kitchen: string; dishes: Dish[] };
 
-// Prices are in paise: 12000 is ₹120.
 export const AREAS: Area[] = [
   { area: "Malleshwaram", lat: 13.003, lng: 77.57, kitchen: "Filter Coffee House", dishes: [
     { name: "Benne dosa", price: 9000 }, { name: "Idli vada", price: 7000 }, { name: "Filter coffee", price: 4000 }] },

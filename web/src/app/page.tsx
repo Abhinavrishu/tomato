@@ -1,5 +1,3 @@
-// The live city: every kitchen, rider and order at the same time.
-// The first screen anyone opens. It also creates the city's test accounts.
 "use client";
 
 import { useState } from "react";
@@ -115,7 +113,6 @@ function LiveCity({ city, onReplace }: { city: City; onReplace: (city: City) => 
   const [engine, state] = useEngine(city);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { error, busy, run } = useAction();
-  // A finished order has no journey left to show.
   const selected = state.orders.find((order) => order.id === selectedId && isOpen(order)) ?? null;
 
   return (
@@ -132,7 +129,6 @@ function LiveCity({ city, onReplace }: { city: City; onReplace: (city: City) => 
       <div className="side">
         <CityNotice engine={engine} state={state} />
         <Headline state={state} />
-        {/* Buttons that cannot work here must not look as if they do. */}
         <fieldset className="controls" disabled={state.phase === "elsewhere"}>
           <PacePicker engine={engine} pace={state.pace} />
           <Board orders={state.orders} selectedId={selected?.id ?? null} onSelect={setSelectedId} />

@@ -1,5 +1,3 @@
-// Buttons that put the system under stress and show what the API really answered.
-// Used by the home screen.
 "use client";
 
 import { useState } from "react";

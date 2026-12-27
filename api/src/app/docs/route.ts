@@ -1,7 +1,3 @@
-// GET /docs: a web page that draws the API description with Swagger UI.
-// The browser downloads Swagger UI from a CDN, so nothing is installed here.
-
-// An exact version, so the page cannot change under us.
 const SWAGGER_UI = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0";
 
 const PAGE = `<!doctype html>

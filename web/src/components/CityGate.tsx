@@ -1,5 +1,3 @@
-// Shows a screen only when there is a city, and says so when the city is not running here.
-// Used by the customer, restaurant and rider screens.
 "use client";
 
 import Link from "next/link";

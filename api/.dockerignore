@@ -1,5 +1,3 @@
-# Files Docker must not copy into the image: local installs, build output and secrets.
-# The image installs and builds its own copies.
 node_modules
 .next
 .env*

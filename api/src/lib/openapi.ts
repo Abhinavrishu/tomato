@@ -1,5 +1,3 @@
-// Builds the OpenAPI description of the API from the same Zod schemas that check requests.
-// Served by GET /docs/openapi.json, which the /docs page reads. Each phase adds its paths.
 import { z } from "zod";
 import { evalActorsRequestSchema, evalActorsResponseSchema } from "../modules/auth/schemas.ts";
 import { offerSchema, offersResponseSchema } from "../modules/dispatch/schemas.ts";
@@ -15,7 +13,6 @@ const errorSchema = z.object({
   error: z.object({ code: z.string(), message: z.string(), details: z.unknown() }),
 });
 
-// Zod 4 can write JSON Schema itself, and OpenAPI 3.1 uses JSON Schema.
 function jsonContent(description: string, schema: z.ZodType) {
   return { description, content: { "application/json": { schema: z.toJSONSchema(schema) } } };
 }
@@ -24,7 +21,6 @@ function body(schema: z.ZodType) {
   return { required: true, ...jsonContent("Request body", schema) };
 }
 
-// Describes a value that travels in the URL or in a header.
 function parameter(name: string, place: "path" | "header") {
   return { name, in: place, required: true, schema: { type: "string" } };
 }
@@ -149,7 +145,6 @@ export function buildOpenApiDocument() {
   return {
     openapi: "3.1.0",
     info: { title: "Tomato API", version: "1.0.0" },
-    // Gives the /docs page an "Authorize" button for the token.
     components: { securitySchemes: { bearer: { type: "http", scheme: "bearer" } } },
     paths: {
       "/api/eval/actors": evalActorsPath,

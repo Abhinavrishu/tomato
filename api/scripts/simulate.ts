@@ -1,5 +1,3 @@
-// A busy evening: 200 orders and 100 moving riders, all through the public API.
-// Run by you: node --env-file=.env api/scripts/simulate.ts https://your-domain
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
 import { baseUrl, call, countProblem, problems, type Point } from "./sim/client.ts";
@@ -21,7 +19,6 @@ const actorsSchema = z.object({
 });
 type Actors = z.infer<typeof actorsSchema>;
 
-// A point up to about 1.5 km from the centre.
 function nearby(center: Point): Point {
   const spread = () => (Math.random() - 0.5) * 0.027;
   return { lat: center.lat + spread(), lng: center.lng + spread() };
@@ -44,7 +41,6 @@ async function placeAll(actors: Actors, world: World, secret: string): Promise<v
       const number = start + index;
       const restaurant = actors.restaurants[number % RESTAURANTS];
       try {
-        // Every tenth order is sent twice, to prove the Idempotency-Key works.
         const order = await placeOrder(
           customer, restaurant, nearby(world.pickup), secret, number % 10 === 0,
         );
@@ -83,7 +79,6 @@ async function main(): Promise<void> {
   const secret = process.env.WEBHOOK_SECRET;
   if (!secret) throw new Error("Set WEBHOOK_SECRET to the value the server uses");
   const started = Date.now();
-  // A random area, so riders left over from earlier runs are not nearby.
   const center = { lat: 10 + Math.random() * 15, lng: 73 + Math.random() * 12 };
   console.log(`Simulating against ${baseUrl}`);
   const actors = await createActors(center);

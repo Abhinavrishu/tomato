@@ -1,5 +1,3 @@
-// Shared setup for the order and payment tests: makes actors, orders and requests.
-// Used by the test files; it is not a test itself.
 import { randomUUID } from "node:crypto";
 import { POST as placeOrder } from "../src/app/api/orders/route.ts";
 import { createEvalActors } from "../src/modules/auth/eval-actors.ts";
@@ -20,7 +18,6 @@ export function jsonRequest(token: string, payload: unknown, key?: string): Requ
   return new Request("http://test", { method: "POST", headers, body: JSON.stringify(payload) });
 }
 
-// Total is 2 x 10000 + 1 x 5000 = 25000 paise.
 export function orderBody(restaurantId: string) {
   return {
     restaurant_id: restaurantId,

@@ -1,5 +1,3 @@
-// Runs the work of a button click and keeps its error message, if any.
-// Used by the screens.
 "use client";
 
 import { useState } from "react";

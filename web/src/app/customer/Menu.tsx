@@ -1,5 +1,3 @@
-// One kitchen's menu: choose quantities and place the order.
-// Used by the customer page.
 "use client";
 
 import { useRef, useState } from "react";
@@ -13,17 +11,13 @@ export default function Menu({ engine, customer, kitchen, onPlaced }: {
 }) {
   const [quantities, setQuantities] = useState(kitchen.dishes.map(() => 0));
   const { error, busy, run } = useAction();
-  // The same key is sent again if the button is clicked twice or the network fails,
-  // so the API creates only one order.
   const key = useRef(crypto.randomUUID());
   const items = kitchen.dishes
     .map((dish, index) => ({ ...dish, quantity: quantities[index] }))
     .filter((dish) => dish.quantity > 0);
-  // For display only. The server computes the real total.
   const total = items.reduce((sum, dish) => sum + dish.price * dish.quantity, 0);
 
   function change(index: number, by: number): void {
-    // A different basket is a different order, so it needs a new key.
     key.current = crypto.randomUUID();
     setQuantities(quantities.map((old, position) =>
       (position === index ? Math.min(20, Math.max(0, old + by)) : old)));

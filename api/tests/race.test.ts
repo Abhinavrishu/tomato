@@ -1,5 +1,3 @@
-// Fires many requests at the same moment at real Postgres and Redis.
-// Run with: npm test
 import { setTimeout as sleep } from "node:timers/promises";
 import { afterAll, describe, expect, it } from "vitest";
 import { getPool } from "../src/lib/db.ts";
@@ -17,7 +15,6 @@ afterAll(async () => {
 
 type OrderState = { rider_id: string | null; offer_status: string };
 
-// Reads the order and its only offer together.
 async function stateOf(orderId: string): Promise<OrderState> {
   const result = await getPool().query<OrderState>(
     `SELECT orders.rider_id, offers.status AS offer_status
@@ -72,7 +69,6 @@ describe("races", () => {
 
   it("accept at the moment of expiry: accepted or expired, never both", async () => {
     const outcomes: number[] = [];
-    // The offer lives 100ms. Each round sends the accept 10ms later than the last one.
     for (let round = 0; round < 20; round++) {
       const area = await makeArea(1);
       const rider = area.riders[0];
@@ -86,7 +82,6 @@ describe("races", () => {
 
       await sleep(round * 10);
       const [status] = await Promise.all([acceptAs(rider, offer.offer_id), expireOverdueOffers()]);
-      // The first run may have been too early to see it, so run once more after the deadline.
       await sleep(120);
       await expireOverdueOffers();
 
@@ -97,11 +92,9 @@ describe("races", () => {
         offer_status: accepted ? "ACCEPTED" : "EXPIRED",
       });
       expect(await loadOf(rider)).toBe(accepted ? 1 : 0);
-      // From round 11 the accept is sent after the deadline, so it must be refused.
       if (round >= 11) expect(status).toBe(409);
       outcomes.push(status);
     }
-    // Without both results the rounds never straddled the deadline, and prove nothing.
     expect(outcomes).toContain(200);
     expect(outcomes).toContain(409);
   }, 30_000);

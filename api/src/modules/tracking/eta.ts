@@ -1,15 +1,11 @@
-// Estimated seconds until delivery: road distance guess at city speed, plus preparation.
-// Used by snapshot.ts. No database or Redis here, so it is easy to test.
 import { PREP_TIME_MINUTES } from "../../lib/assumptions.ts";
 import type { OrderStatus } from "../orders/schemas.ts";
 import type { Point } from "../riders/location.ts";
 
 const EARTH_RADIUS_KM = 6371;
-// Roads are not straight: the brief says multiply by 1.4 and drive at 20 km/h.
 const ROAD_FACTOR = 1.4;
 const SPEED_KM_PER_HOUR = 20;
 
-// The haversine formula: straight-line distance between two points on a globe.
 export function distanceKm(from: Point, to: Point): number {
   const radians = Math.PI / 180;
   const latDifference = (to.lat - from.lat) * radians;
@@ -36,7 +32,6 @@ export type EtaInput = {
   rider: Point | null;
 };
 
-// The way still to travel depends on whether the food has been picked up.
 function kilometresLeft(input: EtaInput): number {
   if (input.status === "PICKED_UP") {
     return distanceKm(input.rider ?? input.restaurant, input.drop);

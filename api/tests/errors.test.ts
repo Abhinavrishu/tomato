@@ -1,5 +1,3 @@
-// Checks that every kind of error becomes {"error":{"code","message","details"}}.
-// Run with: npm test
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { AppError, errorResponse, readJsonBody } from "../src/lib/errors.ts";
@@ -24,7 +22,6 @@ describe("errorResponse", () => {
   });
 
   it("never sends the text of an unexpected error to the caller", async () => {
-    // Keeps the expected log line out of the test output.
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const response = errorResponse(new Error("password is hunter2"));
 
