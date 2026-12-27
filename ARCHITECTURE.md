@@ -1,6 +1,6 @@
 # Tomato architecture: how every file connects
 
-`->` means "calls" or "uses". For line-by-line notes see [LEARN.md](LEARN.md).
+`->` means "calls" or "uses".
 
 ## 1. The running parts
 
@@ -71,7 +71,63 @@ Safety net, every 5 seconds
          -> dispatch/recovery.ts (expire offers, re-queue waiting orders)
 ```
 
-## 4. Every file
+## 4. Data model
+
+```
+customers 1 --- n orders n --- 1 restaurants
+                  |  n --- 0..1 riders        (rider_id, set when an offer is accepted)
+                  |
+                  |-- 1 --- n offers n --- 1 riders
+                  |-- 1 --- n payment_events
+                  `-- 1 --- 1 idempotency_keys
+```
+
+| Table | Important columns | What the database itself guarantees |
+|---|---|---|
+| `customers` | `name` | |
+| `restaurants` | `name`, `lat`, `lng` | |
+| `riders` | `capacity`, `load` | `load` stays between 0 and `capacity` |
+| `orders` | `status`, `payment_status`, `total` (paise), `items` (JSON), `rider_id`, `dispatch_after` | Only known statuses; total above 0 |
+| `idempotency_keys` | `customer_id`, `key`, `request_hash`, `order_id` | A key is used once per customer |
+| `payment_events` | `id`, `order_id`, `amount` | A payment event is stored once |
+| `offers` | `order_id`, `rider_id`, `status`, `expires_at` | One PENDING or ACCEPTED offer per order |
+
+Redis holds only what can be lost and rebuilt: rider positions, last-seen times, the job
+queue and live events.
+
+## 5. Trade-offs
+
+| Choice | What we gain | What it costs |
+|---|---|---|
+| Postgres is the truth, Redis is a helper | A lost job or position is repaired from Postgres or the next ping | Accepting and dispatching wait for row locks |
+| Commit first, then queue the job | The worker never sees an unsaved order | A crash in between loses the job, so the 5 second loop finds it again |
+| One offer at a time, not many riders at once | No rider accepts and then loses the order | A silent rider can cost 30 seconds |
+| Nearest rider first, straight-line distance | Simple and fast, no map service | Not always the quickest rider by road; the ETA is an estimate |
+| The slot is reserved when the offer is made | A rider can never go over capacity | A slot is held for up to 30 seconds by an unanswered offer |
+| SSE, not WebSockets | Plain HTTP, and tracking is one-way anyway | A browser allows few open streams at once |
+| Rider and kitchen screens poll | Simple, no second live channel | More requests, slightly later updates |
+| Delay reasons come from fixed rules, not AI | Always true, and still work without AI | Only the reasons we wrote can be given |
+| Everything on one server | Cheap and easy to run | One server failing stops the backend |
+| No real login, accounts from `/api/eval/actors` | Anyone can test every role at once | Not safe for real customers until replaced |
+
+## 6. Assumptions
+
+Where the brief did not say, we chose:
+
+- Money is a whole number of paise (Rs 1 = 100), which avoids rounding errors.
+- There is no menu table, so the server adds up the prices the client sends.
+- A payment moves an order from PLACED to ACCEPTED. A second, different payment is recorded but changes nothing.
+- Asking for the status an order already has returns 200. A wrong role gets 403; the right role at the wrong moment gets 409.
+- An admin can only cancel. Cancelling a paid order marks it REFUND_DUE.
+- Invalid input returns 400. 422 is kept for a reused Idempotency-Key.
+- A location ping is `{ lat, lng, recorded_at? }`, with `recorded_at` in milliseconds.
+- A rider is asked only once about an order. A rider who goes silent after accepting keeps it.
+- Preparation takes 15 minutes from acceptance, and zero once the food is READY.
+- `GET /api/orders/:id` also returns `track_token`, valid for 10 minutes, to open the live stream.
+- Support takes `{ question, order_id? }` and returns `{ answer, source }`, where source is "ai" or "template".
+- `GET /api/restaurants/:id/orders` is an extra endpoint, so the restaurant screen can list its orders.
+
+## 7. Every file
 
 ### Top folder
 
@@ -82,7 +138,7 @@ Safety net, every 5 seconds
 | `.env` | Your real secrets (never committed) | read by compose, `lib/config.ts` |
 | `.env.example` | Template for `.env` | you copy it |
 | `.gitignore` | What git must not save | git |
-| `README.md`, `DEPLOY.md`, `LEARN.md`, this file | Documentation | you |
+| `README.md`, `DEPLOY.md`, this file | Documentation | you |
 
 ### api: setup
 
@@ -109,7 +165,7 @@ Safety net, every 5 seconds
 | `events.ts` | Publish and subscribe "changed" | publishers above, stream |
 | `errors.ts` | `AppError` and the one error shape | routes and most modules |
 | `openapi.ts` | Builds the API description from the Zod schemas | `app/docs/openapi.json` |
-| `assumptions.ts` | Guesses about unclear requirements | auth, tracking, support |
+| `assumptions.ts` | The numbers we chose, see section 6 | auth, tracking, support |
 
 ### api/src/app: the endpoints
 
@@ -231,7 +287,7 @@ lets only one tab run it: the one you look at or click in. New orders stop after
 Files such as `next-env.d.ts`, `tsconfig.tsbuildinfo`, `.next/` and `node_modules/` are
 generated by the tools. You never edit them.
 
-## 5. Where to start reading
+## 8. Where to start reading
 
 1. `docker-compose.yml`
 2. `api/src/app/api/orders/route.ts`, then `modules/orders/create-order.ts`

@@ -3,6 +3,41 @@
 A food delivery dispatch system. A customer orders, the restaurant cooks, the nearest
 free rider gets a 30 second offer, and the customer follows the delivery live.
 
+- Live app: https://web-psi-azure-51.vercel.app
+- API documentation: https://13-232-65-225.sslip.io/docs
+- Design, data model and trade-offs: [ARCHITECTURE.md](ARCHITECTURE.md)
+
+## Test logins
+
+There are no passwords. Open the live app and press **Open the city**: it creates 8
+restaurants, 24 riders and 32 customers for you. Then use the Customer, Restaurant and
+Rider pages and choose who you want to be.
+
+To get tokens for the API directly:
+
+```bash
+curl -X POST https://13-232-65-225.sslip.io/api/eval/actors \
+  -H "Content-Type: application/json" \
+  -d '{"riders":2,"restaurants":1,"customers":1,"near":{"lat":12.97,"lng":77.59},"rider_capacity":2}'
+```
+
+Send a token as `Authorization: Bearer <token>`. Tokens last 24 hours. An admin token is
+made on the server only, with `npm run admin-token` in `api`.
+
+## Feature status
+
+| Feature | Status |
+|---|---|
+| Orders with idempotency keys, status rules, cancelling | Done, tested |
+| Signed payment webhook, duplicates ignored | Done, tested |
+| Rider location, going offline after 60 seconds | Done, tested |
+| Dispatch, 30 second offers, capacity, recovery | Done, tested with races |
+| Live tracking (SSE) and ETA | Done, tested |
+| Support answers from a template, with delay reasons | Done, tested |
+| Support answers from AI | Written, tested only against a fake AI. Needs `ANTHROPIC_API_KEY` |
+| Customer, restaurant and rider screens, live city | Done, checked by hand and in a browser |
+| Real login, menu table, refunds, rate limits | Not built |
+
 ## How it fits together
 
 ```
@@ -42,9 +77,12 @@ browser (web/, Vercel)
 You need Docker and Node 24.
 
 ```bash
-cp .env.example .env        # then set the three secrets; ENABLE_EVAL=true for the demo
+cp .env.example .env        # then fill it in, see below
 docker compose up -d --build
 ```
+
+In [.env.example](.env.example) every setting is explained. Set `POSTGRES_PASSWORD`,
+`JWT_SECRET` and `WEBHOOK_SECRET`, and `ENABLE_EVAL=true` for the demo.
 
 The API is at `https://localhost` (its certificate is self-made, so accept the warning
 once) and its documentation at `https://localhost/docs`.
@@ -95,6 +133,21 @@ domain. One run on a laptop: 200 of 200 delivered in 82 seconds, no rider above 
 
 See [DEPLOY.md](DEPLOY.md) for the server and Vercel.
 
+## AI usage log
+
+This project was built with Claude Code (Anthropic).
+
+| Part | How AI was used |
+|---|---|
+| Plan | Work started from a written brief: the API contract, 15 rules that must never break, and 10 phases |
+| Backend, worker, migrations, tests | Written by Claude Code from that brief, one phase at a time, with questions and explanations after the phases |
+| Screens and the live city | Designed and written by Claude Code on request, then fixed after hands-on testing found stuck orders |
+| Documentation | Drafted by Claude Code |
+| Checking | Claude Code ran the tests, the simulator, and browser checks |
+
+One bug found this way: with two tabs open, a hidden tab kept control of the city and
+orders stayed at PLACED. Now the tab you look at takes over.
+
 ## Limits you should know
 
 - There is no real login. Accounts come from `/api/eval/actors`, and while it is enabled
@@ -105,5 +158,4 @@ See [DEPLOY.md](DEPLOY.md) for the server and Vercel.
 - The support AI has only been tested against a fake; without a key it uses a template.
 - A second, different payment for a paid order is recorded but not flagged.
 
-Guesses about unclear requirements are in `api/src/lib/assumptions.ts`, and file by file
-notes are in [LEARN.md](LEARN.md).
+Our guesses about unclear requirements, and what every file does, are in [ARCHITECTURE.md](ARCHITECTURE.md).
