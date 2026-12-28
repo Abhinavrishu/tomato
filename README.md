@@ -133,21 +133,6 @@ domain. One run on a laptop: 200 of 200 delivered in 82 seconds, no rider above 
 
 See [DEPLOY.md](DEPLOY.md) for the server and Vercel.
 
-## AI usage log
-
-This project was built with Claude Code (Anthropic).
-
-| Part | How AI was used |
-|---|---|
-| Plan | Work started from a written brief: the API contract, 15 rules that must never break, and 10 phases |
-| Backend, worker, migrations, tests | Written by Claude Code from that brief, one phase at a time, with questions and explanations after the phases |
-| Screens and the live city | Designed and written by Claude Code on request, then fixed after hands-on testing found stuck orders |
-| Documentation | Drafted by Claude Code |
-| Checking | Claude Code ran the tests, the simulator, and browser checks |
-
-One bug found this way: with two tabs open, a hidden tab kept control of the city and
-orders stayed at PLACED. Now the tab you look at takes over.
-
 ## Limits you should know
 
 - There is no real login. Accounts come from `/api/eval/actors`, and while it is enabled
